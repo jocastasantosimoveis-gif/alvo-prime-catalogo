@@ -47,113 +47,100 @@ export default function Home() {
       '. Poderia me passar mais informações?'
     );
 
-  async function registerEngagement(brokerData, property, interaction, tab) {
-    try {
-      const response = await fetch('/api/engagement', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          brokerId: brokerData.id,
-          propertyId: property.pageId,
-          propertyCode: property.id,
-          propertyName: property.name,
-          interaction
-        })
-      });
 
-      const data = await response.json();
+async function registerEngagement(brokerData, property, interaction) {
+  try {
+    const response = await fetch('/api/engagement', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        brokerId: brokerData.id,
+        propertyId: property.pageId,
+        propertyCode: property.id,
+        propertyName: property.name,
+        interaction
+      })
+    });
 
-      if (!response.ok) {
-        throw new Error(data.detail || data.error || 'Falha ao registrar interesse');
-      }
-    } catch (error) {
-      console.error('Erro ao registrar interação:', error);
-      alert('Não conseguimos registrar seu interesse no Notion. Você ainda poderá falar com a equipe pelo WhatsApp.');
-    } finally {
-      if (tab) {
-        tab.location.href = whatsappUrl(
-          interaction === 'WhatsApp Jocasta'
-            ? '5548999826095'
-            : '5547997082022',
-          property
-        );
-      }
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || 'Falha ao registrar interesse');
     }
+  } catch (error) {
+    console.error('Erro ao registrar interação:', error);
+    alert('Não conseguimos registrar seu interesse no Notion. Você ainda poderá falar com a equipe pelo WhatsApp.');
+  } finally {
+    const number = interaction === 'WhatsApp Jocasta'
+      ? '5548999826095'
+      : '5547997082022';
+
+    window.location.href = whatsappUrl(number, property);
+  }
+}
+
+function contact(property, interaction) {
+  if (broker?.id) {
+    registerEngagement(broker, property, interaction);
+    return;
   }
 
-  function contact(property, interaction) {
-    const tab = window.open('about:blank', '_blank');
+  setPending({ property, interaction });
+  setShowForm(true);
+}
 
-    if (!tab) {
-      alert('Permita a abertura de novas abas para continuar.');
-      return;
+async function submitRegistration(event) {
+  event.preventDefault();
+
+  if (saving || !pending) return;
+
+  setSaving(true);
+
+  const selectedProperty = pending.property;
+  const selectedInteraction = pending.interaction;
+
+  try {
+    const response = await fetch('/api/brokers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || 'Não foi possível realizar o cadastro.');
     }
 
-    if (broker?.id) {
-      registerEngagement(broker, property, interaction, tab);
-      return;
-    }
+    localStorage.setItem('alvo_prime_broker', JSON.stringify(data.broker));
 
-    tab.close();
-    setPending({ property, interaction });
-    setShowForm(true);
+    setBroker(data.broker);
+    setShowForm(false);
+    setPending(null);
+
+    setForm({
+      name: '',
+      whatsapp: '',
+      email: '',
+      cityRegion: '',
+      creci: '',
+      agency: '',
+      consent: false
+    });
+
+    await registerEngagement(
+      data.broker,
+      selectedProperty,
+      selectedInteraction
+    );
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    setSaving(false);
   }
+}
 
-  async function submitRegistration(event) {
-    event.preventDefault();
-
-    if (saving || !pending) return;
-
-    const tab = window.open('about:blank', '_blank');
-
-    if (!tab) {
-      alert('Permita a abertura de novas abas para continuar.');
-      return;
-    }
-
-    setSaving(true);
-
-    try {
-      const response = await fetch('/api/brokers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form)
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.detail || data.error || 'Não foi possível realizar o cadastro.');
-      }
-
-      localStorage.setItem('alvo_prime_broker', JSON.stringify(data.broker));
-      setBroker(data.broker);
-      setShowForm(false);
-      setForm({
-        name: '',
-        whatsapp: '',
-        email: '',
-        cityRegion: '',
-        creci: '',
-        agency: '',
-        consent: false
-      });
-
-      await registerEngagement(
-        data.broker,
-        pending.property,
-        pending.interaction,
-        tab
-      );
-
-      setPending(null);
-    } catch (error) {
-      tab.close();
-      alert(error.message);
-    } finally {
-      setSaving(false);
-    }
-  }
 
   const fieldStyle = {
     width: '100%',
