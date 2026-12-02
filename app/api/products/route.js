@@ -44,7 +44,7 @@ export async function GET() {
       let name = val(p['Nome do Produto']);
       name = name.split(/\s+[-–|]\s+/)[0].trim();
       return {
-      id: 'AP-' + page.id.replace(/-/g, '').slice(-4).toUpperCase(),
+  id: 'AP-' + page.id.replace(/-/g, '').slice(-4).toUpperCase(),
 pageId: page.id,
 name,
         category: val(p.Categoria),
