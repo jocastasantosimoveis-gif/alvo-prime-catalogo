@@ -341,16 +341,41 @@ async function submitRegistration(event) {
     </div>
 )}
 
+
 {(property.descriptionRich?.length > 0 || property.description) && (
   <div style={{
     fontSize: 14,
-    lineHeight: 1.8,
+    lineHeight: 1.9,
     color: '#514b45',
-    marginTop: 16,
-    marginBottom: 18,
-    whiteSpace: 'pre-wrap',
+    marginTop: 18,
+    marginBottom: 22,
+    whiteSpace: 'normal',
     overflowWrap: 'anywhere'
   }}>
+    {property.descriptionRich?.length > 0
+      ? property.descriptionRich.map((part, index) => (
+          <span key={index}>
+            {part.text.split('\n').map((line, lineIndex) => (
+              <span key={lineIndex}>
+                {lineIndex > 0 && <><br /><br /></>}
+                <span style={{
+                  fontWeight: part.bold ? 700 : 'normal',
+                  fontStyle: part.italic ? 'italic' : 'normal',
+                  textDecoration: [
+                    part.strikethrough ? 'line-through' : '',
+                    part.underline ? 'underline' : ''
+                  ].filter(Boolean).join(' ') || 'none'
+                }}>
+                  {line}
+                </span>
+              </span>
+            ))}
+          </span>
+        ))
+      : property.description}
+  </div>
+)}
+
     {property.descriptionRich?.length > 0
       ? property.descriptionRich.map((part, index) => (
           <span
