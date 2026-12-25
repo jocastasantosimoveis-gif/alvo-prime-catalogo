@@ -288,9 +288,7 @@ async function submitRegistration(event) {
 <h2 style={{ fontSize: 20, margin: '0 0 8px' }}>
   {property.name}
 </h2>
-                <h2 style={{ fontSize: 20, margin: '0 0 8px' }}>
-                  {property.name}
-                </h2>
+        
 
                 <div style={{
                   fontSize: 13,
