@@ -26,7 +26,11 @@ export default function Home() {
       .then(async response => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || data.error || 'Falha ao carregar');
-        setItems(data.results || []);
+        const products = data.results || [];
+
+setItems(
+  products.sort((a, b) => Number(b.featured) - Number(a.featured))
+);
       })
       .catch(error => setError(error.message))
       .finally(() => setLoading(false));
@@ -222,12 +226,17 @@ async function submitRegistration(event) {
           gap: 20
         }}>
           {items.map(property => (
-            <article key={property.id} style={{
-              background: '#fff',
-              border: '1px solid #e9e1d7',
-              borderRadius: 14,
-              overflow: 'hidden'
-            }}>
+         <article key={property.id} style={{
+  background: property.featured ? '#fffaf5' : '#fff',
+  border: property.featured
+    ? '2px solid #b65c35'
+    : '1px solid #e9e1d7',
+  borderRadius: 14,
+  overflow: 'hidden',
+  boxShadow: property.featured
+    ? '0 5px 18px rgba(166,83,50,0.16)'
+    : 'none'
+}}>
               {property.image ? (
                 <img
                   src={property.image}
@@ -260,7 +269,25 @@ async function submitRegistration(event) {
                   {property.id}
                   {property.category ? ' • ' + property.category : ''}
                 </div>
+{property.featured && (
+  <div style={{
+    display: 'inline-block',
+    background: '#a65332',
+    color: '#fff',
+    padding: '6px 11px',
+    borderRadius: 5,
+    fontSize: 10,
+    fontWeight: 700,
+    letterSpacing: 1,
+    marginBottom: 10
+  }}>
+    ★ DESTAQUE ALVO PRIME
+  </div>
+)}
 
+<h2 style={{ fontSize: 20, margin: '0 0 8px' }}>
+  {property.name}
+</h2>
                 <h2 style={{ fontSize: 20, margin: '0 0 8px' }}>
                   {property.name}
                 </h2>
