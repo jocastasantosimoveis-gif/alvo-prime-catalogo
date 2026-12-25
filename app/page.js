@@ -305,18 +305,73 @@ async function submitRegistration(event) {
                   color: '#a65332',
                   marginTop: 12
                 }}>
-                  {property.price}
-                </strong>
+                  
+{property.price && (
+  <div style={{ marginTop: 14 }}>
+    <div style={{
+      fontSize: 11,
+      color: '#8b8177',
+      marginBottom: 4
+    }}>
+      VALOR DE VENDA
+    </div>
 
-                {property.description && (
-                  <p style={{
-                    fontSize: 14,
-                    lineHeight: 1.55,
-                    color: '#514b45'
-                  }}>
-                    {property.description}
-                  </p>
-                )}
+    <strong style={{
+      display: 'block',
+      fontSize: 24,
+      color: '#a65332',
+      marginBottom: 6
+    }}>
+      {property.price}
+    </strong>
+  </div>
+)}
+
+{property.tablePrice &&
+  String(property.tablePrice) !== String(property.price) && (
+    <div style={{
+      fontSize: 13,
+      color: '#8b8177',
+      marginBottom: 16
+    }}>
+      Valor de tabela: {' '}
+      <span style={{ textDecoration: 'line-through' }}>
+        {property.tablePrice}
+      </span>
+    </div>
+)}
+
+{(property.descriptionRich?.length > 0 || property.description) && (
+  <div style={{
+    fontSize: 14,
+    lineHeight: 1.8,
+    color: '#514b45',
+    marginTop: 16,
+    marginBottom: 18,
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere'
+  }}>
+    {property.descriptionRich?.length > 0
+      ? property.descriptionRich.map((part, index) => (
+          <span
+            key={index}
+            style={{
+              fontWeight: part.bold ? 700 : 'normal',
+              fontStyle: part.italic ? 'italic' : 'normal',
+              textDecoration: [
+                part.strikethrough ? 'line-through' : '',
+                part.underline ? 'underline' : ''
+              ].filter(Boolean).join(' ') || 'none',
+              fontFamily: part.code ? 'monospace' : 'inherit'
+            }}
+          >
+            {part.text}
+          </span>
+        ))
+      : property.description}
+  </div>
+)}
+
 
                 <div style={{
                   display: 'grid',
